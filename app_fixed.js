@@ -508,7 +508,7 @@ async function loadMoviesData() {
         
         await applyFilters();
         await loadFeaturedMovie();
-        
+   
         if (overlay) {
             overlay.style.opacity = '0';
             setTimeout(() => {
@@ -521,37 +521,54 @@ async function loadMoviesData() {
         
     } catch(error) {
         console.error('Φόρτωση απέτυχε:', error);
-        if (Array.isArray(window.LOCAL_MOVIES_DATA) && window.LOCAL_MOVIES_DATA.length > 0) {
-        moviesData = window.LOCAL_MOVIES_DATA.map((m, i) => ({
-            ...m,
-            id: m.id || String(i + 1),
-            status: m.status || 'active',
-            poster_url: m.poster_url || null,
-            original_title: m.original_title || m.title,
-            dateAdded: m.dateAdded || new Date().toISOString(),
-            runtime: m.runtime || '',
-            source: m.source || 'link',
-            seriesStatus: m.seriesStatus || '',
-            dubbed: m.dubbed || 'unknown'
-        }));
-        ensureStableMovieIds();
-        localStorage.setItem('yioio_movies_cache', JSON.stringify(moviesData));
-        updateRecentMoviesList();
-        initFilters();
-        initFuseSearch();
-        loadCollections();
-        if (typeof migrateCollectionsToCurrentMovies === 'function') {
-            migrateCollectionsToCurrentMovies();
+       
+
+    const githubUrls = [
+        'https://raw.githubusercontent.com/xkaps/my-movies-legal/main/movies.json',
+        'https://raw.githubusercontent.com/xkaps/my-movies-legal/master/movies.json'
+    ];
+
+    for (const url of githubUrls) {
+        try {
+            const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) continue;
+
+            moviesData = await res.json();
+            ensureStableMovieIds();
+
+            moviesData.forEach((m, i) => {
+                if (!m.id) m.id = i + 1;
+                if (!m.status) m.status = 'active';
+                if (!m.poster_url) m.poster_url = null;
+                if (!m.original_title) m.original_title = m.title;
+                if (!m.dateAdded) m.dateAdded = new Date().toISOString();
+                if (!m.runtime) m.runtime = '';
+                if (!m.source) m.source = 'link';
+                if (!m.seriesStatus) m.seriesStatus = '';
+                if (!m.dubbed) m.dubbed = 'unknown';
+            });
+
+            try { localStorage.setItem('yioio_movies_cache', JSON.stringify(moviesData)); } catch (e) {}
+            updateRecentMoviesList();
+            initFilters();
+            initFuseSearch();
+            loadCollections();
+            if (typeof migrateCollectionsToCurrentMovies === 'function') {
+                migrateCollectionsToCurrentMovies();
+            }
+            await applyFilters();
+            await loadFeaturedMovie();
+            if (overlay) {
+                overlay.style.opacity = '0';
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            }
+            showToast(`Φορτώθηκαν ${moviesData.length.toLocaleString()} τίτλοι!`, '#2ecc71');
+            setTimeout(() => updateMainPlatformsDropdown(), 500);
+            return;
+        } catch (ghErr) {
+            console.warn('Αποτυχία από GitHub URL:', url, ghErr);
         }
-        await applyFilters();
-        await loadFeaturedMovie();
-        if (overlay) {
-            overlay.style.opacity = '0';
-            setTimeout(() => { overlay.style.display = 'none'; }, 300);
-        }
-        showToast(`Φορτώθηκαν ${moviesData.length.toLocaleString()} τίτλοι!`, '#2ecc71');
-        setTimeout(() => updateMainPlatformsDropdown(), 500);
-        return;
+    }
     }
 
     const cached = localStorage.getItem('yioio_movies_cache');
@@ -597,7 +614,7 @@ async function loadMoviesData() {
             if (overlay) overlay.style.display = 'none';
         }
     }
-}
+
 
 async function checkForGitHubUpdates() {
     if (!GITHUB_CONFIG) {
@@ -2367,36 +2384,58 @@ let cachedFeaturedId = null;
 let lastFetchDate = null;
 
 async function getFeaturedMovieId() {
+    const urls = [
+        `https://raw.githubusercontent.com/xkaps/my-movies-legal/main/featured.json?t=${Date.now()}`,
+        `https://raw.githubusercontent.com/xkaps/my-movies-legal/master/featured.json?t=${Date.now()}`,
+        './featured.json'
+    ];
+
+    for (const url of urls) {
+        try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const id = Number(data?.featuredMovieId);
+            if (Number.isFinite(id) && id > 0) {
+                cachedFeaturedId = id;
+                lastFetchDate = new Date().toISOString().split('T')[0];
+                return id;
+            }
+        } catch (e) {}
+    }
+
     const today = new Date().toISOString().split('T')[0];
-    
-    if (cachedFeaturedId !== null && lastFetchDate === today) {
+    if (cachedFeaturedId != null && lastFetchDate === today) {
         return cachedFeaturedId;
     }
-    
-  
-    
+
     const validMovies = moviesData.filter(m => m.status === 'active' && m.poster_url);
-    if (validMovies.length === 0) return null;
+    if (validMovies.length === 0) return 3830;
     return validMovies[0].id;
 }
-
+   
 async function loadFeaturedMovie() {
     const container = document.getElementById('featuredMovieContainer');
     if (!container) return;
-    
     const movieId = await getFeaturedMovieId();
-    if (!movieId) return;
-    
-    const movie = moviesData.find(m => String(m.id) === String(movieId));
-    if (!movie) return;
-    
-    currentFeaturedMovieId = movie.id;
-    
-    document.getElementById('featuredTitle').innerHTML = escapeHtml(movie.title);
-    document.getElementById('featuredYear').innerHTML = movie.year;
-    document.getElementById('featuredQuality').innerHTML = movie.quality || 'HD';
-    document.getElementById('featuredType').innerHTML = movie.type === 'Series' ? 'Σειρά' : 'Ταινία';
-    document.getElementById('featuredDesc').innerHTML = movie.desc || 'Δεν υπάρχει περιγραφή.';
+if (!movieId) return;
+
+const movie = moviesData.find(m => String(m.id) === String(movieId));
+if (!movie) return;
+
+currentFeaturedMovieId = movie.id;
+const titleEl = document.getElementById('featuredTitle');
+const descEl = document.getElementById('featuredDesc');
+const yearEl = document.getElementById('featuredYear');
+const qualityEl = document.getElementById('featuredQuality');
+const typeEl = document.getElementById('featuredType');
+
+if (titleEl) titleEl.textContent = movie.title || movie.original_title || 'Χωρίς τίτλο';
+if (descEl) descEl.textContent = movie.desc || movie.description || movie.overview || 'Δεν υπάρχει περιγραφή.';
+if (yearEl) yearEl.textContent = movie.year || '';
+if (qualityEl) qualityEl.textContent = movie.quality || 'HD';
+if (typeEl) typeEl.textContent = movie.type === 'Series' ? 'Σειρά' : 'Ταινία';
+
     document.getElementById('featuredStars').innerHTML = getStarsHtml(movie.rating) + ` <span style="font-size: 14px; opacity: 0.8;">(${movie.rating.toFixed(1)}/10)</span>`;
     
     const posterImg = document.getElementById('featuredPoster');
