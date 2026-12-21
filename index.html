@@ -11,9 +11,8 @@
 <script>
 // ΜΠΛΟΚΑΡΙΣΜΑ ΔΕΞΙΟΥ ΚΛΙΚ - ΜΟΝΟ ΣΤΟ GITHUB (ΠΑΡΑΓΩΓΗ)
 (function() {
-    // Έλεγχος αν είμαστε σε παραγωγή (GitHub Pages)
     const hostname = window.location.hostname;
-    const isProduction = !hostname.includes('localhost') && 
+    const isProduction = !hostname.includes('localhost') &&
                          !hostname.includes('127.0.0.1') &&
                          !hostname.includes('::1') &&
                          !hostname.includes('.local') &&
@@ -22,15 +21,13 @@
                          !hostname.startsWith('172.') &&
                          hostname !== '' &&
                          !window.location.protocol.startsWith('file:');
-    
+
     if (isProduction) {
-        // Μπλοκάρισμα δεξιού κλικ
         document.addEventListener('contextmenu', function(e) {
             e.preventDefault();
             return false;
         });
-        
-        // Μπλοκάρισμα F12, Ctrl+Shift+I, Ctrl+U
+
         document.addEventListener('keydown', function(e) {
             if (e.key === 'F12') {
                 e.preventDefault();
@@ -49,7 +46,7 @@
                 return false;
             }
         });
-        
+
         console.log('Προστασια δεξιου κλικ ενεργοποιημενη (production)');
     } else {
         console.log('Τοπικη αναπτυξη - δεξι κλικ λειτουργει κανονικα');
@@ -109,7 +106,6 @@
     </div>
 </header>
 
-<!-- Φιλτρα (Μοναδικά IDs - αφαιρέθηκαν τα διπλότυπα) -->
 <div class="filter-group">
     <select id="genreFilter">
         <option value="All">Ολες οι Κατηγοριες</option>
@@ -156,28 +152,23 @@
         <button class="dash-btn" id="posterEditorBtn">Επεξεργασια Poster</button>
         <button class="dash-btn" id="addByTmdbBtn" style="background:#9b59b6;color:white;">Προσθηκη απο TMDB ID</button>
         <button class="dash-btn" id="viewRequestsBtn" style="background:#9b59b6;color:white;">Προτασεις Χρηστων</button>
-        <button class="dash-btn" id="enrichBiographiesBtn" style="background:#e67e22;color:white;">Ενημερωση Βιογραφικων</button>
         <button class="dash-btn" id="exportBtn">Export JSON</button>
         <button class="dash-btn" id="removeLinksBtn" style="background:#e67e22;color:white;">Αφαιρεση ολων των Link & Export</button>
         <button class="dash-btn" id="importBtn" style="background:#2ecc71;color:white;">Import JSON</button>
         <input type="file" id="importFile" accept=".json" style="display: none;">
         <button class="dash-btn" id="missingPostersBtn" style="background:#e67e22;color:white;">Ελεγχος Poster</button>
-        <button class="dash-btn" id="enrichOscarBtn" style="background:#f1c40f;color:#000;font-weight:bold;">ΠΡΟΣΘΗΚΗ OSCAR WINNER</button>
         <button class="dash-btn" id="logoutBtn" style="background:#e74c3c;color:white;display:none;">Αποσυνδεση Διαχειριστη</button>
     </div>
 </div>
 
-<!-- ΠΡΟΤΕΙΝΟΜΕΝΗ ΤΑΙΝΙΑ ΤΗΣ ΗΜΕΡΑΣ - ΜΕ ΥΠΟΣΤΗΡΙΞΗ THEMES -->
 <div id="featuredMovieContainer" style="display: none; width: 100%; margin: 0 0 30px 0;">
     <div id="featuredHeroBg" style="width: 100%; min-height: 450px; background-size: cover; background-position: center; border-bottom: 3px solid var(--primary);">
         <div style="background: linear-gradient(135deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.6) 100%); width: 100%;" data-theme-overlay>
             <div style="max-width: 1400px; margin: 0 auto; padding: 35px 20px; display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap;">
-                <!-- POSTER -->
                 <div style="position: relative; flex-shrink: 0;">
                     <img id="featuredPoster" src="" alt="Poster" style="width: 150px; height: 225px; object-fit: cover; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.5);">
                 </div>
-                
-                <!-- ΠΛΗΡΟΦΟΡΙΕΣ -->
+
                 <div style="flex: 1; min-width: 250px;">
                     <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 8px;">
                         <h2 id="featuredTitle" style="margin: 0; font-size: 32px; color: var(--primary); text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Τιτλος</h2>
@@ -191,7 +182,7 @@
                     <div id="featuredStars" style="margin-bottom: 12px; font-size: 20px; color: var(--gold);">★★★★★</div>
                     <p id="featuredDesc" style="color: var(--text); margin-bottom: 20px; font-size: 14px; line-height: 1.6;">Περιγραφη...</p>
                     <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                        <button id="featuredWatchBtn" style="background: var(--primary); color: white; border: none; padding: 12px 28px; border-radius: 40px; cursor: pointer; font-weight: bold;">► ΠΡΟΒΟΛΗ</button>
+                        <button id="featuredWatchBtn" style="background: var(--primary); color: white; border: none; padding: 12px 28px; border-radius: 40px; cursor: pointer; font-weight: bold;">Λεπτομέρειες</button>
                         <button id="featuredWatchlistBtn" style="background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 10px 26px; border-radius: 40px; cursor: pointer; font-weight: bold;">➕ Watchlist</button>
                     </div>
                 </div>
@@ -200,7 +191,6 @@
     </div>
 </div>
 
-<!-- Loading overlay -->
 <div id="initialLoadingOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:10000; display:flex; align-items:center; justify-content:center; flex-direction:column;">
     <div style="text-align:center;">
         <div style="font-size:48px; margin-bottom:20px;">🎬</div>
@@ -238,8 +228,8 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <button id="modalDownloadBtn" class="download-btn-yts" style="display:none;">ΠΡΟΒΟΛΗ</button>
-                    <a id="modalImdb" class="modal-icon-btn" href="#" target="_blank" style="background:#f5c518;color:#000;">IMDB</a>
-                    <a id="modalTmdb" class="modal-icon-btn" href="#" target="_blank" style="background:#01b4e4;">TMDB</a>
+                    <a id="modalImdb" class="modal-icon-btn" href="#" target="_blank" rel="noopener noreferrer" style="background:#f5c518;color:#000;">IMDB</a>
+                    <a id="modalTmdb" class="modal-icon-btn" href="#" target="_blank" rel="noopener noreferrer" style="background:#01b4e4;">TMDB</a>
                     <button id="modalRequestBtn" class="modal-icon-btn" style="background:#9b59b6;">Αίτημα</button>
                     <button id="modalEditBtn" class="modal-icon-btn" style="display:none;">Επεξεργασια</button>
                     <button id="modalDeleteBtn" class="modal-icon-btn danger" style="display:none;">Διαγραφη</button>
@@ -251,7 +241,7 @@
                 <div class="info-grid-item"><span class="info-grid-label">Σκηνοθεσια</span><span class="info-grid-value" id="modalDirector" style="cursor:pointer;color:var(--primary);">-</span></div>
                 <div class="info-grid-item"><span class="info-grid-label">Σεναριο</span><span class="info-grid-value" id="modalWriter" style="cursor:pointer;color:var(--primary);">-</span></div>
                 <div class="info-grid-item"><span class="info-grid-label">Πλατφορμα</span><span class="info-grid-value" id="modalStudio">-</span></div>
-                <div class="info-grid-item"><span class="info-grid-label">Ποιοτητα</span><span class="info-grid-value" id="modalQualityText">-</span></div>
+                <div class="info-grid-item"><span class="info-grid-label">Παραγωγη</span><span class="info-grid-value" id="modalProducer" style="cursor:pointer;color:var(--primary);">-</span></div>
             </div>
             <div class="collections-section" style="margin:15px 0;padding:10px;background:var(--input-bg);border-radius:12px;">
                 <div class="collections-label" style="font-size:18px;font-weight:bold;margin-bottom:12px;text-align:left;">Συλλογες</div>
@@ -268,9 +258,6 @@
 <button id="backToTop">↑</button>
 <div class="version-badge" id="versionBadge">Εκδοση: 2.1.1</div>
 
-<!-- ============ ΝΟΜΙΚΕΣ ΣΕΛΙΔΕΣ (MODALS) ============ -->
-
-<!-- Terms of Service Modal -->
 <div id="termsModal" class="legal-modal">
     <div class="legal-modal-content">
         <span class="legal-close" data-modal="termsModal">&times;</span>
@@ -289,7 +276,6 @@
     </div>
 </div>
 
-<!-- Privacy Policy Modal -->
 <div id="privacyModal" class="legal-modal">
     <div class="legal-modal-content">
         <span class="legal-close" data-modal="privacyModal">&times;</span>
@@ -301,7 +287,6 @@
     </div>
 </div>
 
-<!-- DMCA / Copyright Modal -->
 <div id="dmcaModal" class="legal-modal">
     <div class="legal-modal-content">
         <span class="legal-close" data-modal="dmcaModal">&times;</span>
@@ -313,7 +298,6 @@
     </div>
 </div>
 
-<!-- GDPR Data Management Modal -->
 <div id="gdprModal" class="legal-modal">
     <div class="legal-modal-content">
         <span class="legal-close" data-modal="gdprModal">&times;</span>
@@ -326,27 +310,10 @@
     </div>
 </div>
 
-<!-- Footer -->
-<footer class="site-footer">
-    <div class="footer-links">
-        <a href="#" id="termsLink">Οροι Χρησης</a>
-        <a href="#" id="privacyLink">Πολιτικη Απορρητου</a>
-        <a href="#" id="dmcaLink">DMCA / Copyright</a>
-        <a href="#" id="gdprLink">GDPR (Δεδομενα)</a>
-    </div>
-    <div class="footer-disclaimer">
-        Το YIOIO ειναι εργαλειο οργανωσης προσωπικων συλλογων. Οι χρηστες ειναι υπευθυνοι για τη νομιμοτητα του περιεχομενου τους.
-    </div>
-    <div class="footer-copyright">
-        © 2026 YIOIO - Με επιφυλαξη παντος δικαιωματος
-    </div>
-</footer>
-
-<!-- ============ ΕΝΣΩΜΑΤΩΜΕΝΟΣ VIDEO PLAYER ============ -->
 <div id="videoPlayerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:99999;">
     <div style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column;">
         <div style="position:absolute; top:20px; right:20px; z-index:10; display:flex; gap:10px;">
-            <button onclick="closeVideoPlayer()" style="background:#e50914; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:16px;">✕ Κλεισιμο</button>
+            <button id="closeVideoPlayerBtn" style="background:#e50914; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:16px;">✕ Κλεισιμο</button>
         </div>
         <div style="width:90%; max-width:1200px; background:#000; border-radius:12px; overflow:hidden; box-shadow:0 0 50px rgba(0,0,0,0.8);">
             <video id="videoPlayer" controls style="width:100%; max-height:80vh; background:#000; display:block;">
@@ -359,8 +326,25 @@
 </div>
 
 <script src="config.js"></script>
-<script src="movies-data.js"></script>
 <script src="app_fixed.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const closeBtn = document.getElementById('closeVideoPlayerBtn');
+    const modal = document.getElementById('videoPlayerModal');
+    const video = document.getElementById('videoPlayer');
+    if (closeBtn && modal) {
+        closeBtn.addEventListener('click', function() {
+            if (video) {
+                video.pause();
+                video.removeAttribute('src');
+                video.load();
+            }
+            modal.style.display = 'none';
+        });
+    }
+});
+</script>
+
 <div id="bulkImportModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:50000; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
   <div style="background:var(--card); border-radius:16px; padding:25px; max-width:700px; width:100%; max-height:90vh; overflow-y:auto; border:2px solid var(--primary);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
@@ -375,7 +359,6 @@
       <button id="bulkExportFavBtn" style="flex:1; background:#3498db; color:white; border:none; padding:12px 20px; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; min-width:150px; transition:opacity 0.2s;">Εξαγωγή Λίστας</button>
       <button id="bulkClearFavBtn" style="flex:1; background:#e74c3c; color:white; border:none; padding:12px 20px; border-radius:8px; cursor:pointer; font-weight:600; font-size:14px; min-width:150px; transition:opacity 0.2s;">Εκκαθάριση Λίστας</button>
     </div>
-    <!-- Αποστολή στον διαχειριστή -->
     <div style="margin-top:20px; padding-top:15px; border-top:1px solid var(--border);">
         <h3 style="margin:0 0 10px 0; color:var(--text); font-size:15px;">Αποστολή Λίστας στον Διαχειριστή</h3>
         <textarea id="sendAdminComment" placeholder="Γράψτε εδώ το όνομά σας ή κάποιο σχόλιο (προαιρετικό)..." style="width:100%; min-height:60px; padding:10px; background:var(--input-bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:inherit; font-size:14px; resize:vertical; box-sizing:border-box; margin-bottom:10px;"></textarea>
@@ -384,6 +367,7 @@
     <div id="bulkImportResults" style="margin-top:15px;"></div>
   </div>
 </div>
+
 <div id="teraboxBanner" style="display:none; position:fixed; bottom:20px; right:20px; max-width:340px; background:var(--card); border:2px solid var(--primary); border-radius:14px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.4); z-index:9000;">
   <button id="teraboxCloseBtn" style="position:absolute; top:8px; right:10px; background:transparent; border:none; color:var(--text); font-size:20px; cursor:pointer; opacity:0.6;">&times;</button>
   <h3 style="margin:0 0 8px 0; color:var(--primary); font-size:16px;">Αποθηκεύστε τα αρχεία σας</h3>
@@ -392,52 +376,53 @@
   </p>
   <button id="teraboxLearnBtn" style="display:block; width:100%; text-align:center; background:var(--primary); color:white; padding:10px; border-radius:8px; border:none; cursor:pointer; font-weight:600; font-size:14px;">Μάθετε περισσότερα</button>
 </div>
+
 <div id="teraboxGuideModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:95000; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
   <div style="background:var(--card); border-radius:16px; padding:28px; max-width:700px; width:100%; max-height:90vh; overflow-y:auto; border:2px solid var(--primary); position:relative;">
-    
     <button id="teraboxGuideCloseBtn" style="position:absolute; top:15px; right:15px; background:#e74c3c; color:white; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-weight:bold; font-size:16px;">X</button>
-    
     <h2 style="color:var(--primary); margin:0 0 8px 0; font-size:22px;">Οδηγός χρήσης Terabox</h2>
     <p style="opacity:0.8; margin:0 0 20px 0; font-size:14px; line-height:1.5;">Πώς να αποθηκεύσετε τα δικά σας αρχεία βίντεο στο cloud, δωρεάν και μόνιμα, σε πέντε βήματα.</p>
-
     <div style="display:flex; flex-direction:column; gap:16px;">
-
       <div style="background:var(--input-bg); padding:16px; border-radius:10px; border-left:4px solid var(--primary);">
         <h3 style="margin:0 0 8px 0; color:var(--primary); font-size:16px;">Βήμα 1: Δημιουργία λογαριασμού</h3>
         <p style="margin:0; font-size:14px; line-height:1.6;">Ανοίξτε το <strong>terabox.com</strong> στον browser σας και πατήστε «Sign Up». Μπορείτε να εγγραφείτε με email, Google ή Facebook. Η εγγραφή είναι δωρεάν και σας δίνει 1 TB χώρο αποθήκευσης.</p>
       </div>
-
       <div style="background:var(--input-bg); padding:16px; border-radius:10px; border-left:4px solid var(--primary);">
         <h3 style="margin:0 0 8px 0; color:var(--primary); font-size:16px;">Βήμα 2: Ανέβασμα των αρχείων σας</h3>
         <p style="margin:0; font-size:14px; line-height:1.6;">Μόλις συνδεθείτε, πατήστε το κουμπί «Upload» στην κορυφή. Επιλέξτε τα αρχεία βίντεο που έχετε νόμιμα στην κατοχή σας από τον υπολογιστή σας. Το ανέβασμα γίνεται αυτόματα και μπορεί να πάρει λίγα λεπτά ανάλογα με το μέγεθος.</p>
       </div>
-
       <div style="background:var(--input-bg); padding:16px; border-radius:10px; border-left:4px solid var(--primary);">
         <h3 style="margin:0 0 8px 0; color:var(--primary); font-size:16px;">Βήμα 3: Λήψη του συνδέσμου</h3>
         <p style="margin:0; font-size:14px; line-height:1.6;">Όταν ολοκληρωθεί το ανέβασμα, κάντε δεξί κλικ στο αρχείο και επιλέξτε «Share» ή «Μοιραστείτε». Θα εμφανιστεί ένας σύνδεσμος. Πατήστε «Copy Link» για να τον αντιγράψετε. Αυτός ο σύνδεσμος είναι το «κλειδί» για να βρίσκετε το αρχείο σας από οπουδήποτε.</p>
       </div>
-
       <div style="background:var(--input-bg); padding:16px; border-radius:10px; border-left:4px solid var(--primary);">
         <h3 style="margin:0 0 8px 0; color:var(--primary); font-size:16px;">Βήμα 4: Αποθήκευση του συνδέσμου στη βάση σας</h3>
         <p style="margin:0; font-size:14px; line-height:1.6;">Επιστρέψτε στη σελίδα YIOIO, ανοίξτε την καρτέλα της ταινίας και προσθέστε τον σύνδεσμο στο πεδίο «Link». Έτσι, όποτε βλέπετε την ταινία στη λίστα σας, θα έχετε άμεση πρόσβαση στο αρχείο σας με ένα κλικ.</p>
       </div>
-
       <div style="background:var(--input-bg); padding:16px; border-radius:10px; border-left:4px solid var(--primary);">
         <h3 style="margin:0 0 8px 0; color:var(--primary); font-size:16px;">Βήμα 5: Προβολή και λήψη από οπουδήποτε</h3>
         <p style="margin:0; font-size:14px; line-height:1.6;">Συνδεθείτε στον λογαριασμό σας στο Terabox από οποιαδήποτε συσκευή (κινητό, tablet, άλλος υπολογιστής) και ανοίξτε το αρχείο. Μπορείτε να το δείτε απευθείας ή να το κατεβάσετε. Τα αρχεία σας παραμένουν αποθηκευμένα μόνιμα, χωρίς χρέωση.</p>
       </div>
-
     </div>
-
     <div style="margin-top:20px; padding:14px; background:rgba(46,204,113,0.1); border-radius:10px; border-left:4px solid #2ecc71;">
       <p style="margin:0; font-size:13px; line-height:1.5;"><strong>Σημαντικό:</strong> Ανεβάστε μόνο αρχεία που κατέχετε νόμιμα ή έχετε το δικαίωμα να αποθηκεύσετε. Η ευθύνη για το περιεχόμενο ανήκει στον χρήστη.</p>
     </div>
-
     <div style="margin-top:16px; text-align:center;">
-      <a href="https://www.terabox.com/" target="_blank" rel="noopener" style="display:inline-block; background:var(--primary); color:white; padding:12px 30px; border-radius:8px; text-decoration:none; font-weight:600; font-size:14px;">Μετάβαση στο Terabox</a>
+      <a href="https://www.terabox.com/" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:var(--primary); color:white; padding:12px 30px; border-radius:8px; text-decoration:none; font-weight:600; font-size:14px;">Μετάβαση στο Terabox</a>
     </div>
-
   </div>
 </div>
+
+<footer style="width: 100%; padding: 20px 16px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.45); color: rgba(255,255,255,0.72); font-size: 13px; text-align: center; box-sizing: border-box;">
+  <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+    <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; color: #01b4e4; text-decoration: none; font-weight: 600;">
+      <span style="display: inline-block; padding: 3px 8px; border-radius: 999px; background: linear-gradient(90deg, #90cea1, #01b4e4); color: #0d253f; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;">TMDB</span>
+      <span>The Movie Database</span>
+    </a>
+    <p style="margin: 0; line-height: 1.5;">
+      Δωρεάν εργαλείο οργάνωσης ταινιών με στοιχεία από το TMDB API. Λειτουργεί ανεξάρτητα από το TMDB.
+    </p>
+  </div>
+</footer>
 </body>
 </html>
