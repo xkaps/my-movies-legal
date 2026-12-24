@@ -504,13 +504,44 @@ function normalizeLoadedMovies() {
 
 async function finalizeMoviesLoad(overlay, message, color = '#2ecc71') {
     updateRecentMoviesList();
-    initFilters();
+    initFilters(); function populateActorFilterDropdown() {
+    ensureActorFilterSelect();
+    const actorSel = document.getElementById('actorFilter');
+    if (!actorSel || !Array.isArray(moviesData) || !moviesData.length) return;
+
+    while (actorSel.options.length > 1) actorSel.remove(1);
+
+    const actorMap = new Map();
+    moviesData.forEach(m => {
+        if (!m.actors || m.actors === 'N/A') return;
+        String(m.actors)
+            .split(',')
+            .map(a => a.replace(/\s+/g, ' ').trim())
+            .filter(a => a && a !== 'N/A')
+            .forEach(name => {
+                const key = removeGreekAccents(name)
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '');
+                if (!actorMap.has(key)) actorMap.set(key, { name, count: 0 });
+                actorMap.get(key).count += 1;
+            });
+    });
+
+    Array.from(actorMap.values())
+        .sort((a, b) => a.name.localeCompare(b.name, ['el', 'en'], { sensitivity: 'base' }))
+        .forEach(a => actorSel.add(new Option(`${a.name} (${a.count})`, a.name)));
+
+    actorSel.disabled = false;
+}
     initFuseSearch();
     loadCollections();
     if (typeof migrateCollectionsToCurrentMovies === 'function') {
         migrateCollectionsToCurrentMovies();
     }
     await applyFilters();
+	ensureActorFilterSelect();
+    populateActorFilterDropdown();
     await loadFeaturedMovie();
     if (overlay) {
         overlay.style.opacity = '0';
@@ -694,6 +725,48 @@ function initFilters() {
     allGenres.forEach(g => genreSel.add(new Option(g, g)));
 
     updateMainPlatformsDropdown();
+
+    ensureActorFilterSelect();
+    const actorSel = document.getElementById('actorFilter');
+    if (actorSel) {
+        while (actorSel.options.length > 1) actorSel.remove(1);
+
+        const actorMap = new Map();
+        moviesData.forEach(m => {
+            if (!m.actors || m.actors === 'N/A') return;
+            String(m.actors)
+                .split(',')
+                .map(a => a.replace(/\s+/g, ' ').trim())
+                .filter(a => a && a !== 'N/A')
+                .forEach(name => {
+                    const key = removeGreekAccents(name).toLowerCase()
+                        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    if (!actorMap.has(key)) {
+                        actorMap.set(key, { name, count: 0 });
+                    }
+                    actorMap.get(key).count += 1;
+                });
+        });
+
+        Array.from(actorMap.values())
+            .sort((a, b) => a.name.localeCompare(b.name, ['el', 'en'], { sensitivity: 'base' }))
+            .forEach(a => {
+                actorSel.add(new Option(`${a.name} (${a.count})`, a.name));
+            });
+    }
+}
+
+function ensureActorFilterSelect() {
+    if (document.getElementById('actorFilter')) return;
+    const yearSel = document.getElementById('yearFilter');
+    if (!yearSel || !yearSel.parentNode) return;
+
+    const sel = document.createElement('select');
+    sel.id = 'actorFilter';
+    sel.className = yearSel.className;
+    sel.add(new Option('Όλοι οι Ηθοποιοί', 'All'));
+    sel.addEventListener('change', () => applyFilters());
+    yearSel.insertAdjacentElement('afterend', sel);
 }
 
 function toggleClearButton() {
@@ -721,7 +794,23 @@ function applyFilters() {
     if (searchTimeout) clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => performSearch(), 100);
 }
+function normalizeActorCompare(name = '') {
+    const base = typeof removeGreekAccents === 'function' ? removeGreekAccents(String(name)) : String(name);
+    return base
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
 
+function getMovieActorList(movie) {
+    if (!movie?.actors || movie.actors === 'N/A') return [];
+    return String(movie.actors)
+        .split(',')
+        .map(a => a.replace(/\s+/g, ' ').trim())
+        .filter(a => a && a !== 'N/A');
+}
 function performSearch() {
     let term = document.getElementById('movieSearch').value.toLowerCase().trim();
     let results = [];
@@ -754,7 +843,13 @@ function performSearch() {
             results = results.filter(m => m.studio === studio);
         }
     }
-
+    const actor = document.getElementById('actorFilter')?.value;
+    if (actor && actor !== 'All') {
+        const target = normalizeActorCompare(actor);
+        results = results.filter(m =>
+            getMovieActorList(m).some(a => normalizeActorCompare(a) === target)
+        );
+    }
     const sort = document.getElementById('sortSelect').value;
 
     if (sort === 'pendingOnly') results = results.filter(m => m.status === 'pending');
@@ -894,6 +989,8 @@ function resetAllFilters() {
     document.getElementById('yearFilter').value = 'All';
     document.getElementById('countryFilter').value = 'All';
     document.getElementById('studioFilter').value = 'All';
+	const actorSel = document.getElementById('actorFilter');
+    if (actorSel) actorSel.value = 'All';
     document.getElementById('sortSelect').value = 'title';
     currentTypeFilter = 'all';
     document.querySelectorAll('.filter-type-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'all'));
@@ -3465,6 +3562,7 @@ function attachEventListeners() {
     }
 
     addEnrichButton();
+	ensureFiltersToggleButton();
     initLegalModals();
     window.approveExistingMovie = approveExistingMovie;
     window.rejectAndDeleteMovie = rejectAndDeleteMovie;
@@ -3663,4 +3761,25 @@ function closeVideoPlayer() {
     if (modal) {
         modal.style.display = 'none';
     }
+}
+function ensureFiltersToggleButton() {
+    if (document.getElementById('toggleFiltersBarBtn')) return;
+    const yearSel = document.getElementById('yearFilter');
+    const bar = yearSel?.closest('.filters-row, .filters, .filter-bar') || yearSel?.parentElement;
+    if (!bar || !bar.parentNode) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'toggleFiltersBarBtn';
+    btn.type = 'button';
+    btn.textContent = '☰ Φίλτρα';
+    btn.style.cssText = 'padding:8px 14px;border-radius:8px;border:1px solid var(--border,#444);background:var(--card,#1f1f1f);color:var(--text,#fff);cursor:pointer;font-weight:bold;margin-bottom:8px;';
+
+    let open = false;
+        bar.style.display = 'none';
+        btn.addEventListener('click', () => {
+            open = !open;
+            bar.style.display = open ? '' : 'none';
+        });
+
+    bar.parentNode.insertBefore(btn, bar);
 }
