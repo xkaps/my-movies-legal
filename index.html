@@ -237,6 +237,19 @@
                 </div>
             </div>
             <div class="modal-description" id="modalDesc"></div>
+			<div id="teraboxDropBox" style="display:none; margin:12px 0; padding:18px; border:2px dashed var(--primary); border-radius:14px; background:rgba(229,9,20,0.08); text-align:center; cursor:pointer;">
+    <div style="font-size:28px; margin-bottom:6px;">☁️</div>
+    <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Δεν υπάρχει αποθηκευμένο link για αυτή την ταινία</div>
+    <div style="font-size:13px; opacity:0.85; margin-bottom:10px;">
+        Drag &amp; drop ή πάτα εδώ για να διαλέξεις το αρχείο σου και να το ανεβάσεις χειροκίνητα στο Terabox.
+    </div>
+    <input type="file" id="teraboxFileInput" accept="video/*,.mkv,.avi,.mp4" style="display:none;">
+    <div id="teraboxSelectedFile" style="font-size:12px; color:#2ecc71; margin-bottom:10px; display:none;"></div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a href="https://www.terabox.com/" target="_blank" rel="noopener noreferrer" style="background:var(--primary); color:#fff; text-decoration:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:700;">Άνοιγμα Terabox</a>
+        <button type="button" id="teraboxOpenGuideBtn" style="background:rgba(255,255,255,0.14); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Οδηγός βημάτων</button>
+    </div>
+</div>
             <div class="info-grid">
                 <div class="info-grid-item"><span class="info-grid-label">Σκηνοθεσια</span><span class="info-grid-value" id="modalDirector" style="cursor:pointer;color:var(--primary);">-</span></div>
                 <div class="info-grid-item"><span class="info-grid-label">Σεναριο</span><span class="info-grid-value" id="modalWriter" style="cursor:pointer;color:var(--primary);">-</span></div>
