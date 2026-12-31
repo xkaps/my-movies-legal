@@ -270,26 +270,31 @@ let mainPlatforms = [
 ];
 
 function updateMainPlatformsDropdown() {
-    const select = document.getElementById('studioFilter');
+    const select = document.getElementById('sortSelect');
     if (!select) return;
+
+    // Αφαιρούμε το παλιό group πλατφορμών αν υπάρχει ήδη
+    const oldGroup = select.querySelector('optgroup[data-platforms="true"]');
+    if (oldGroup) oldGroup.remove();
 
     const counts = {};
     moviesData.forEach(m => { counts[m.studio] = (counts[m.studio] || 0) + 1; });
 
-    while (select.options.length > 1) select.remove(1);
+    const group = document.createElement('optgroup');
+    group.label = '— Πλατφόρμες —';
+    group.setAttribute('data-platforms', 'true');
 
     for (let platform of mainPlatforms) {
-        if (counts[platform]) {
-            select.add(new Option(`${platform} (${counts[platform]})`, platform));
-        } else {
-            select.add(new Option(platform, platform));
-        }
+        const label = counts[platform] ? `${platform} (${counts[platform]})` : platform;
+        group.appendChild(new Option(label, `studio_${platform}`));
     }
 
     const otherCount = moviesData.filter(m => m.studio && !mainPlatforms.includes(m.studio)).length;
     if (otherCount > 0) {
-        select.add(new Option(`Άλλες (${otherCount})`, 'Αλλες'));
+        group.appendChild(new Option(`Άλλες (${otherCount})`, 'studio_Αλλες'));
     }
+
+    select.appendChild(group);
 }
 
 // ============ FUSE.JS SEARCH ENGINE ============
@@ -850,12 +855,13 @@ function performSearch() {
     const country = document.getElementById('countryFilter').value;
     if (country !== 'All') results = results.filter(m => m.country === country);
 
-    const studio = document.getElementById('studioFilter').value;
-    if (studio !== 'All') {
-        if (studio === 'Αλλες') {
+    const sortVal = document.getElementById('sortSelect').value;
+    if (sortVal && sortVal.startsWith('studio_')) {
+        const selectedStudio = sortVal.replace('studio_', '');
+        if (selectedStudio === 'Αλλες') {
             results = results.filter(m => m.studio && !mainPlatforms.includes(m.studio));
         } else {
-            results = results.filter(m => m.studio === studio);
+            results = results.filter(m => m.studio === selectedStudio);
         }
     }
     const actor = document.getElementById('actorFilter')?.value;
@@ -1003,7 +1009,8 @@ function resetAllFilters() {
     document.getElementById('genreFilter').value = 'All';
     document.getElementById('yearFilter').value = 'All';
     document.getElementById('countryFilter').value = 'All';
-    document.getElementById('studioFilter').value = 'All';
+    const sf = document.getElementById('studioFilter');
+if (sf) sf.value = 'All';
 	const actorSel = document.getElementById('actorFilter');
     if (actorSel) actorSel.value = 'All';
     document.getElementById('sortSelect').value = 'title';
@@ -1157,8 +1164,8 @@ function searchMoviesByActor(actorName) {
     const country = document.getElementById('countryFilter').value;
     if (country !== 'All') results = results.filter(m => m.country === country);
 
-    const studio = document.getElementById('studioFilter').value;
-    if (studio !== 'All') results = results.filter(m => m.studio === studio);
+    const studio = document.getElementById('studioFilter')?.value;
+if (studio && studio !== 'All') results = results.filter(m => m.studio === studio);
 
     filteredMovies = results;
     currentPage = 1;
@@ -3706,7 +3713,11 @@ function attachEventListeners() {
     document.getElementById('modalDirector')?.addEventListener('click', (e) => { const value = e.target.innerText; if (value && value !== '-') searchMoviesByDirectorOrWriter(value, 'director'); });
     document.getElementById('modalWriter')?.addEventListener('click', (e) => { const value = e.target.innerText; if (value && value !== '-') searchMoviesByDirectorOrWriter(value, 'writer'); });
 
-    document.getElementById('bulkImportBtn')?.addEventListener('click', openBulkImport);
+    document.getElementById('modalUpdateBtn')?.addEventListener('click', () => checkForGitHubUpdates());
+    document.getElementById('modalBulkImportBtn')?.addEventListener('click', () => {
+        closeDetails();
+        openBulkImport();
+    });
     document.getElementById('bulkImportCloseBtn')?.addEventListener('click', closeBulkImport);
     document.getElementById('bulkImportSearchBtn')?.addEventListener('click', bulkImportSearch);
     document.getElementById('bulkImportAddFavBtn')?.addEventListener('click', bulkImportAddAllToFavorites);
@@ -3717,7 +3728,7 @@ function attachEventListeners() {
     const banner = document.getElementById('teraboxBanner');
     const closeBtn = document.getElementById('teraboxCloseBtn');
     if (banner && closeBtn) {
-        banner.style.display = 'block';
+        banner.style.display = 'none';
         closeBtn.addEventListener('click', () => { banner.style.display = 'none'; });
         const learnBtn = document.getElementById('teraboxLearnBtn');
         const guideModal = document.getElementById('teraboxGuideModal');
@@ -3935,25 +3946,17 @@ function closeVideoPlayer() {
     }
 }
 function ensureFiltersToggleButton() {
-    if (document.getElementById('toggleFiltersBarBtn')) return;
-    const yearSel = document.getElementById('yearFilter');
-    const bar = yearSel?.closest('.filters-row, .filters, .filter-bar') || yearSel?.parentElement;
-    if (!bar || !bar.parentNode) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'toggleFiltersBarBtn';
-    btn.type = 'button';
-    btn.textContent = '☰ Φίλτρα';
-    btn.style.cssText = 'padding:8px 14px;border-radius:8px;border:1px solid var(--border,#444);background:var(--card,#1f1f1f);color:var(--text,#fff);cursor:pointer;font-weight:bold;margin-bottom:8px;';
+    const btn = document.getElementById('toggleFiltersBarBtn');
+    const bar = document.getElementById('filtersBar') || document.querySelector('.filter-group');
+    if (!btn || !bar) return;
 
     let open = false;
-        bar.style.display = 'none';
-        btn.addEventListener('click', () => {
-            open = !open;
-            bar.style.display = open ? '' : 'none';
-        });
-
-    bar.parentNode.insertBefore(btn, bar);
+    bar.style.display = 'none';
+    btn.addEventListener('click', () => {
+        open = !open;
+        bar.style.display = open ? 'flex' : 'none';
+        btn.classList.toggle('active', open);
+    });
 }
 
     function setupTeraboxDropZone(movieTitle) {
