@@ -169720,8 +169720,8 @@
     "type": "Movie",
     "quality": "HD",
     "actors": "Alec Baldwin, Kim Basinger, Michael Madsen, James Woods, David Morse",
-    "link": "",
-    "dateAdded": "2026-12-21T08:47:27.886Z",
+    "link": "https://1024terabox.com/s/1MGYX5FOEJKx2u6lpeyDxgA",
+    "dateAdded": "2026-12-31T06:16:56.311Z",
     "studio": "Largo Entertainment",
     "rating": 5.8,
     "country": "Japan",
@@ -169735,11 +169735,13 @@
     "poster_url": "https://image.tmdb.org/t/p/w500/zMmMLEVA8oE5UpMtlzONMVgdxnr.jpg",
     "original_title": "The Getaway",
     "createdBy": "Δημ",
-    "status": "pending",
+    "status": "active",
     "runtime": "1h 55min",
     "source": "link",
     "seriesStatus": "",
     "dubbed": "unknown",
-    "backdrop_url": "https://image.tmdb.org/t/p/w1280/zwr45axiNqYhTs6IO4wjNOMp054.jpg"
+    "backdrop_url": "https://image.tmdb.org/t/p/w1280/zwr45axiNqYhTs6IO4wjNOMp054.jpg",
+    "approvedDate": "2026-12-31",
+    "approvedBy": "Δημ"
   }
 ]
