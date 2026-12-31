@@ -541,19 +541,19 @@ header { padding: 15px 5%; background: var(--card); position: sticky; top: 0; z-
 #featuredWatchlistBtn:hover { transform: translateY(-2px); background: rgba(229,9,20,0.1); }
 
 [data-theme="light"] #featuredHeroBg > div {
-    background: linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.6) 100%) !important;
+    background: linear-gradient(135deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 100%) !important;
 }
 [data-theme="light"] #featuredTitle,
 [data-theme="light"] #featuredDesc,
 [data-theme="light"] #featuredMovieContainer p {
-    color: #1a1a1a !important;
-    text-shadow: none !important;
+    color: #ffffff !important;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8) !important;
 }
 [data-theme="light"] #featuredYear,
 [data-theme="light"] #featuredQuality,
 [data-theme="light"] #featuredType {
-    color: #1a1a2e !important;
-    background: rgba(0,0,0,0.1) !important;
+    color: #ffffff !important;
+    background: rgba(0,0,0,0.55) !important;
 }
 [data-theme="light"] #featuredStars { color: #e67e22 !important; }
 [data-theme="light"] #featuredWatchlistBtn {
