@@ -2073,28 +2073,34 @@ function openDetailsById(id) {
         }
     }
 
-    const directorEl = document.getElementById('modalDirector');
-    directorEl.innerHTML = escapeHtml(movie.director || 'N/A');
-    directorEl.onclick = null;
-    if (movie.director && movie.director !== 'N/A') {
-        directorEl.onclick = () => searchMoviesByDirectorOrWriter(movie.director, 'director');
-    }
-
-    const writerEl = document.getElementById('modalWriter');
-    writerEl.innerHTML = escapeHtml(movie.writer || 'N/A');
-    writerEl.onclick = null;
-    if (movie.writer && movie.writer !== 'N/A') {
-        writerEl.onclick = () => searchMoviesByDirectorOrWriter(movie.writer, 'writer');
-    }
-
-    const producerEl = document.getElementById('modalProducer');
-    if (producerEl) {
-        producerEl.innerHTML = escapeHtml(movie.producer || 'N/A');
-        producerEl.onclick = null;
-        if (movie.producer && movie.producer !== 'N/A') {
-            producerEl.onclick = () => searchMoviesByDirectorOrWriter(movie.producer, 'producer');
+    const renderClickableNames = (el, rawString, type) => {
+        if (!el) return;
+        el.onclick = null;
+        if (!rawString || rawString === 'N/A' || rawString.trim() === '') {
+            el.innerHTML = 'N/A';
+            return;
         }
-    }
+        el.innerHTML = '';
+        const names = rawString.split(',').map(n => n.trim()).filter(n => n && n !== 'N/A');
+        if (names.length === 0) {
+            el.innerHTML = 'N/A';
+            return;
+        }
+        names.forEach((name, idx) => {
+            const span = document.createElement('span');
+            span.textContent = name;
+            span.style.cursor = 'pointer';
+            span.onclick = () => searchMoviesByDirectorOrWriter(name, type);
+            el.appendChild(span);
+            if (idx < names.length - 1) {
+                el.appendChild(document.createTextNode(', '));
+            }
+        });
+    };
+
+    renderClickableNames(document.getElementById('modalDirector'), movie.director, 'director');
+    renderClickableNames(document.getElementById('modalWriter'), movie.writer, 'writer');
+    renderClickableNames(document.getElementById('modalProducer'), movie.producer, 'producer');
 
     document.getElementById('modalStudio').innerHTML = escapeHtml(movie.studio || 'Κανάλι');
     document.getElementById('modalQualityBadge').innerHTML = escapeHtml(movie.quality || 'HD');
