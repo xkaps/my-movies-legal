@@ -4064,7 +4064,7 @@ function ensureFiltersToggleButton() {
 }
 
 // ============ ACTOR BANNER & CACHE ============
-const ACTOR_CACHE_KEY = 'yioio_actor_details_cache';
+const ACTOR_CACHE_KEY = 'yioio_actor_details_cache_v2';
 const actorDetailsCache = new Map(
     JSON.parse(localStorage.getItem(ACTOR_CACHE_KEY) || '[]')
 );
