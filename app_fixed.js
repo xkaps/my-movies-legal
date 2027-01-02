@@ -3103,6 +3103,28 @@ function exportToJSON() {
     a.click();
 }
 
+function exportLinksOnly() {
+    if (!AdminAuth.isSessionValid()) { showToast('Μόνο διαχειριστής!', '#e50914'); return; }
+    const linksData = moviesData
+        .filter(m => m.link && String(m.link).trim() !== '')
+        .map(m => ({
+            id: m.id,
+            title: m.title,
+            year: m.year,
+            link: m.link
+        }));
+
+    if (linksData.length === 0) {
+        showToast('Δεν βρέθηκαν links για εξαγωγή!', '#e67e22');
+        return;
+    }
+
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(linksData, null, 2)], { type: 'application/json' }));
+    a.download = 'links_only.json';
+    a.click();
+    showToast(`✅ Εξήχθησαν ${linksData.length} links στο links_only.json!`, '#2ecc71');
+}
 function importFromJSON(event) {
     if (!AdminAuth.isSessionValid()) { showToast('Μόνο διαχειριστής!', '#e50914'); return; }
     const file = event.target.files[0];
@@ -3680,6 +3702,7 @@ function attachEventListeners() {
     document.getElementById('addByTmdbBtn')?.addEventListener('click', () => addMovieByTMDBId());
     document.getElementById('exportBtn')?.addEventListener('click', () => exportToJSON());
     document.getElementById('removeLinksBtn')?.addEventListener('click', () => removeAllLinksAndExport());
+    document.getElementById('exportLinksOnlyBtn')?.addEventListener('click', () => exportLinksOnly());
     document.getElementById('importBtn')?.addEventListener('click', () => document.getElementById('importFile').click());
     document.getElementById('missingPostersBtn')?.addEventListener('click', () => showMissingPostersList());
     document.getElementById('logoutBtn')?.addEventListener('click', () => logoutAdmin());
