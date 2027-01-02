@@ -1068,12 +1068,14 @@ async function fetchActorImage(actorName) {
         const data = await response.json();
 
         if (data.results && data.results.length > 0) {
-            const actors = data.results.filter(r => r.known_for_department === 'Acting');
-            const withPhotos = (actors.length > 0 ? actors : data.results).filter(r => r.profile_path);
+            const target = cleanName.toLowerCase();
+            const exactMatches = data.results.filter(r => (r.name || '').trim().toLowerCase() === target);
+            const pool = exactMatches.length > 0 ? exactMatches : data.results;
+            const withPhotos = pool.filter(r => r.profile_path);
 
             const bestMatch = withPhotos.length > 0
                 ? withPhotos.sort((a, b) => (b.popularity || 0) - (a.popularity || 0))[0]
-                : (actors.length > 0 ? actors[0] : data.results[0]);
+                : pool[0];
 
             if (bestMatch && bestMatch.profile_path) {
                 const imageUrl = `https://image.tmdb.org/t/p/w185${bestMatch.profile_path}`;
@@ -4096,11 +4098,13 @@ async function fetchActorDetails(actorName) {
             return null;
         }
 
-        const actors = searchData.results.filter(r => r.known_for_department === 'Acting');
-        const withPhotos = (actors.length > 0 ? actors : searchData.results).filter(r => r.profile_path);
+        const target = cleanName.toLowerCase();
+        const exactMatches = searchData.results.filter(r => (r.name || '').trim().toLowerCase() === target);
+        const pool = exactMatches.length > 0 ? exactMatches : searchData.results;
+        const withPhotos = pool.filter(r => r.profile_path);
         const bestMatch = withPhotos.length > 0
             ? withPhotos.sort((a, b) => (b.popularity || 0) - (a.popularity || 0))[0]
-            : (actors.length > 0 ? actors[0] : searchData.results[0]);
+            : pool[0];
 
         const personId = bestMatch.id;
 
