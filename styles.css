@@ -613,3 +613,132 @@ header { padding: 15px 5%; background: var(--card); position: sticky; top: 0; z-
     .footer-links { gap: 15px; }
     .info-grid { grid-template-columns: 1fr; }
 }[cite: 3]
+
+/* ============ ACTOR BANNER ============ */
+#actorBannerContainer {
+    width: 100%;
+    padding: 0 2%;
+    margin: 20px 0 10px 0;
+    box-sizing: border-box;
+}
+
+.actor-banner-card {
+    position: relative;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.actor-banner-img {
+    width: 150px;
+    height: 225px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+    background: var(--input-bg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.actor-banner-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.actor-banner-info h2 {
+    margin: 0 0 8px 0;
+    font-size: 28px;
+    color: var(--text);
+    padding-right: 110px;
+}
+
+.actor-banner-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.actor-banner-meta span {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.actor-banner-bio {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text);
+    opacity: 0.88;
+    margin: 0;
+}
+
+.actor-banner-bio.collapsed {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.actor-banner-toggle-btn {
+    margin-top: 8px;
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.actor-banner-toggle-btn:hover {
+    text-decoration: underline;
+}
+
+.actor-banner-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: opacity 0.2s;
+}
+
+.actor-banner-close:hover {
+    opacity: 0.85;
+}
+
+@media (max-width: 768px) {
+    .actor-banner-card {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding-top: 48px;
+    }
+    .actor-banner-info {
+        text-align: center;
+    }
+    .actor-banner-info h2 {
+        padding-right: 0;
+        font-size: 22px;
+    }
+    .actor-banner-meta {
+        justify-content: center;
+    }
+}

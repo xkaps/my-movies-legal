@@ -870,6 +870,9 @@ function performSearch() {
         results = results.filter(m =>
             getMovieActorList(m).some(a => normalizeActorCompare(a) === target)
         );
+        showActorBanner(actor);
+    } else {
+        hideActorBanner();
     }
     const sort = document.getElementById('sortSelect').value;
 
@@ -1004,6 +1007,7 @@ function loadNextPage() {
 }
 
 function resetAllFilters() {
+	hideActorBanner();
     document.getElementById('movieSearch').value = '';
     toggleClearButton();
     document.getElementById('genreFilter').value = 'All';
@@ -1173,6 +1177,7 @@ if (studio && studio !== 'All') results = results.filter(m => m.studio === studi
     updateDashboard();
     renderMovies();
 
+    showActorBanner(actorName);
     closeDetails();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1206,8 +1211,8 @@ function searchMoviesByDirectorOrWriter(value, type) {
     const country = document.getElementById('countryFilter').value;
     if (country !== 'All') results = results.filter(m => m.country === country);
 
-    const studio = document.getElementById('studioFilter').value;
-    if (studio !== 'All') results = results.filter(m => m.studio === studio);
+    const studio = document.getElementById('studioFilter')?.value;
+    if (studio && studio !== 'All') results = results.filter(m => m.studio === studio);
 
     filteredMovies = results;
     currentPage = 1;
@@ -1215,6 +1220,7 @@ function searchMoviesByDirectorOrWriter(value, type) {
     updateDashboard();
     renderMovies();
 
+    showActorBanner(value);
     closeDetails();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast(`Αναζήτηση για: ${value}`, '#2196f3');
@@ -2071,14 +2077,14 @@ function openDetailsById(id) {
     directorEl.innerHTML = escapeHtml(movie.director || 'N/A');
     directorEl.onclick = null;
     if (movie.director && movie.director !== 'N/A') {
-        directorEl.addEventListener('click', () => searchMoviesByDirectorOrWriter(movie.director, 'director'));
+        directorEl.onclick = () => searchMoviesByDirectorOrWriter(movie.director, 'director');
     }
 
     const writerEl = document.getElementById('modalWriter');
     writerEl.innerHTML = escapeHtml(movie.writer || 'N/A');
     writerEl.onclick = null;
     if (movie.writer && movie.writer !== 'N/A') {
-        writerEl.addEventListener('click', () => searchMoviesByDirectorOrWriter(movie.writer, 'writer'));
+        writerEl.onclick = () => searchMoviesByDirectorOrWriter(movie.writer, 'writer');
     }
 
     const producerEl = document.getElementById('modalProducer');
@@ -2086,7 +2092,7 @@ function openDetailsById(id) {
         producerEl.innerHTML = escapeHtml(movie.producer || 'N/A');
         producerEl.onclick = null;
         if (movie.producer && movie.producer !== 'N/A') {
-            producerEl.addEventListener('click', () => searchMoviesByDirectorOrWriter(movie.producer, 'producer'));
+            producerEl.onclick = () => searchMoviesByDirectorOrWriter(movie.producer, 'producer');
         }
     }
 
@@ -4022,6 +4028,149 @@ function ensureFiltersToggleButton() {
         guideBtn.onclick = () => {
             const guide = document.getElementById('teraboxGuideModal');
             if (guide) guide.style.display = 'flex';
+        };
+    }
+}
+
+// ============ ACTOR BANNER & CACHE ============
+const ACTOR_CACHE_KEY = 'yioio_actor_details_cache';
+const actorDetailsCache = new Map(
+    JSON.parse(localStorage.getItem(ACTOR_CACHE_KEY) || '[]')
+);
+
+function saveActorCache() {
+    try {
+        localStorage.setItem(ACTOR_CACHE_KEY, JSON.stringify([...actorDetailsCache.entries()]));
+    } catch (e) {
+        console.warn('Δεν ήταν δυνατή η αποθήκευση cache ηθοποιών:', e);
+    }
+}
+
+function hideActorBanner() {
+    const container = document.getElementById('actorBannerContainer');
+    if (container) container.style.display = 'none';
+}
+
+async function fetchActorDetails(actorName) {
+    if (!actorName || actorName === 'N/A') return null;
+    if (actorDetailsCache.has(actorName)) return actorDetailsCache.get(actorName);
+    if (!TMDB_API_KEY) return null;
+
+    try {
+        const cleanName = actorName.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        const searchUrl = `https://api.themoviedb.org/3/search/person?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(cleanName)}`;
+        const searchRes = await fetch(searchUrl);
+        const searchData = await searchRes.json();
+
+        if (!searchData.results || searchData.results.length === 0) {
+            actorDetailsCache.set(actorName, null);
+            return null;
+        }
+
+        const actors = searchData.results.filter(r => r.known_for_department === 'Acting');
+        const withPhotos = (actors.length > 0 ? actors : searchData.results).filter(r => r.profile_path);
+        const bestMatch = withPhotos.length > 0
+            ? withPhotos.sort((a, b) => (b.popularity || 0) - (a.popularity || 0))[0]
+            : (actors.length > 0 ? actors[0] : searchData.results[0]);
+
+        const personId = bestMatch.id;
+
+        // 1. Ζητάμε πρώτα ελληνικά
+        const elRes = await fetch(`https://api.themoviedb.org/3/person/${personId}?api_key=${TMDB_API_KEY}&language=el`);
+        const elData = await elRes.json();
+
+        let biography = (elData.biography || '').trim();
+        let birthday = elData.birthday || '';
+        let placeOfBirth = elData.place_of_birth || '';
+        let profilePath = elData.profile_path || bestMatch.profile_path;
+
+        // 2. Αν δεν υπάρχει ελληνικό βιογραφικό, κάνουμε fallback στα αγγλικά
+        if (!biography) {
+            const enRes = await fetch(`https://api.themoviedb.org/3/person/${personId}?api_key=${TMDB_API_KEY}&language=en-US`);
+            const enData = await enRes.json();
+            biography = (enData.biography || '').trim();
+            if (!birthday) birthday = enData.birthday || '';
+            if (!placeOfBirth) placeOfBirth = enData.place_of_birth || '';
+            if (!profilePath) profilePath = enData.profile_path || '';
+        }
+
+        const details = {
+            name: actorName,
+            image: ACTOR_IMAGE_OVERRIDES[actorName] || (profilePath ? `https://image.tmdb.org/t/p/w300${profilePath}` : null),
+            biography: biography || 'Δεν υπάρχει διαθέσιμο βιογραφικό για αυτόν τον ηθοποιό.',
+            birthday,
+            placeOfBirth
+        };
+
+        actorDetailsCache.set(actorName, details);
+		saveActorCache();
+        return details;
+    } catch (e) {
+        console.warn(`Σφάλμα φόρτωσης βιογραφικού για ${actorName}:`, e);
+        return null;
+    }
+}
+
+async function showActorBanner(actorName) {
+    const container = document.getElementById('actorBannerContainer');
+    const nameEl = document.getElementById('actorBannerName');
+    const imgEl = document.getElementById('actorBannerImg');
+    const metaEl = document.getElementById('actorBannerMeta');
+    const bioEl = document.getElementById('actorBannerBio');
+    const toggleBtn = document.getElementById('actorBannerToggleBio');
+    const closeBtn = document.getElementById('closeActorBannerBtn');
+
+    if (!container || !actorName) return;
+
+    // Εμφάνιση άμεσα με placeholder όσο φορτώνει
+    container.style.display = 'block';
+    nameEl.textContent = actorName;
+    imgEl.src = ACTOR_IMAGE_OVERRIDES[actorName] || generateFallbackPoster(actorName);
+    metaEl.innerHTML = '';
+    bioEl.textContent = 'Φόρτωση βιογραφικού...';
+    bioEl.classList.remove('collapsed');
+    toggleBtn.style.display = 'none';
+
+    if (closeBtn) {
+        closeBtn.onclick = () => {
+            hideActorBanner();
+            const actorSel = document.getElementById('actorFilter');
+            if (actorSel) actorSel.value = 'All';
+            const searchInput = document.getElementById('movieSearch');
+            if (searchInput && searchInput.value.toLowerCase() === actorName.toLowerCase()) {
+                searchInput.value = '';
+                toggleClearButton();
+            }
+            applyFilters();
+        };
+    }
+
+    const details = await fetchActorDetails(actorName);
+    if (!details) {
+        bioEl.textContent = 'Δεν βρέθηκαν επιπλέον πληροφορίες για αυτόν τον ηθοποιό.';
+        return;
+    }
+
+    if (details.image) {
+        imgEl.src = details.image;
+        imgEl.onerror = () => { imgEl.src = generateFallbackPoster(actorName); };
+    }
+
+    let metaHtml = '';
+    if (details.birthday) metaHtml += `<span>🎂 ${escapeHtml(details.birthday)}</span>`;
+    if (details.placeOfBirth) metaHtml += `<span>📍 ${escapeHtml(details.placeOfBirth)}</span>`;
+    metaEl.innerHTML = metaHtml;
+
+    bioEl.textContent = details.biography;
+
+    // Αν το κείμενο είναι μεγάλο, βάζουμε κουμπί «Περισσότερα / Λιγότερα»
+    if (details.biography.length > 350) {
+        bioEl.classList.add('collapsed');
+        toggleBtn.textContent = 'Περισσότερα';
+        toggleBtn.style.display = 'inline-block';
+        toggleBtn.onclick = () => {
+            const isCollapsed = bioEl.classList.toggle('collapsed');
+            toggleBtn.textContent = isCollapsed ? 'Περισσότερα' : 'Λιγότερα';
         };
     }
 }
